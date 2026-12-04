@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Last one Arthur AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#141414;--panel2:#1d1d1d;--line:#292929;--text:#f4f4f4;--muted:#929292;--accent:#e8e8e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090909ee;backdrop-filter:blur(12px);z-index:2}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.2px}.logo{width:34px;height:34px;border:1px solid #555;border-radius:11px;display:grid;place-items:center;font-size:18px}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;font:inherit;cursor:pointer}
+.iconbtn{width:42px;height:42px;padding:0;font-size:18px}
+main{flex:1;display:flex;flex-direction:column;padding:24px 0 18px}
+.welcome{text-align:center;margin:auto 0 24px}.welcome h1{font-size:clamp(25px,6vw,36px);margin:0 0 8px}.welcome p{color:var(--muted);margin:0}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}.chips button{font-size:13px;color:#ccc;background:#111}
+#messages{display:flex;flex-direction:column;gap:14px;padding:6px 0 20px}
+.msg{max-width:88%;padding:12px 15px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#e9e9e9;color:#111;border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:#191919;border:1px solid #292929;border-bottom-left-radius:5px}
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,#090909 18%);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.composerbox{display:flex;align-items:flex-end;gap:8px;background:#151515;border:1px solid #333;border-radius:20px;padding:8px}
+textarea{flex:1;resize:none;max-height:140px;min-height:42px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:9px 5px}
+.send{background:#eee;color:#111;border:0;font-weight:700;width:44px;height:44px;border-radius:14px;padding:0;font-size:19px}
+.note{font-size:11px;color:#777;text-align:center;margin:8px 0 0}
+.overlay{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:5;padding:14px}.overlay.open{display:flex}
+.sheet{width:min(100%,600px);background:#151515;border:1px solid #333;border-radius:22px;padding:20px;max-height:88dvh;overflow:auto}
+.sheet h2{margin:0 0 6px}.sheet p{color:var(--muted);font-size:13px;margin:0 0 16px}
+label{display:block;font-size:13px;color:#bbb;margin:14px 0 6px}input{width:100%;padding:13px;border-radius:12px;border:1px solid #393939;background:#090909;color:#fff;font:inherit}
+.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1}
+.warning{border:1px solid #5b4826;background:#241d10;color:#e8d7b3;border-radius:12px;padding:12px;font-size:12px;margin-top:12px}
+@media(min-width:600px){.app{padding-left:22px;padding-right:22px}.composer{padding-bottom:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">A</div><span>Last one Arthur AI</span></div><button class="iconbtn" id="settings" aria-label="Настройки">⚙</button></header>
+<main>
+<section class="welcome" id="welcome"><h1>Привет. Я Arthur.</h1><p>Твой ИИ-помощник для общения и учёбы.</p><div class="chips"><button data-prompt="Объясни тему простыми словами">Объяснить тему</button><button data-prompt="Помоги решить задачу по шагам">Решить задачу</button><button data-prompt="Составь краткий конспект">Сделать конспект</button></div></section>
+<div id="messages" aria-live="polite"></div>
+</main>
+<div class="composer"><div class="composerbox"><textarea id="prompt" rows="1" placeholder="Напиши сообщение..."></textarea><button class="send" id="send" aria-label="Отправить">↑</button></div><div class="note">Черновой HTML-интерфейс · подключение ИИ ещё не настроено</div></div>
+</div>
+<div class="overlay" id="overlay"><div class="sheet"><h2>Настройки</h2><p>Здесь позже подключим GigaChat.</p><label for="model">Модель</label><input id="model" value="GigaChat-Pro" readonly><div class="warning">Не вставляй Authorization Key в этот HTML-файл. Для безопасного подключения нужен сервер-посредник, чтобы секретный ключ не оказался доступен в браузере.</div><div class="actions"><button id="close">Закрыть</button></div></div></div>
+<script>
+const input=document.getElementById('prompt'), messages=document.getElementById('messages'), welcome=document.getElementById('welcome');
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);welcome.style.display='none';window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+function send(){const text=input.value.trim();if(!text)return;add(text,'user');input.value='';input.style.height='42px';add('Интерфейс готов, но ИИ пока не подключён. Следующий шаг — безопасно подключить GigaChat через сервер.','assistant');}
+document.getElementById('send').addEventListener('click',send);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+input.addEventListener('input',()=>{input.style.height='42px';input.style.height=Math.min(input.scrollHeight,140)+'px';});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus();}));
+const overlay=document.getElementById('overlay');document.getElementById('settings').onclick=()=>overlay.classList.add('open');document.getElementById('close').onclick=()=>overlay.classList.remove('open');overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open');});
+</script>
+</body>
+</html>
